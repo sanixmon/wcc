@@ -22,7 +22,19 @@ It edits your real `~/.config/waybar/` files directly (`config.jsonc` / `config`
 - System libraries required by Gio on Wayland (`wayland-client`, `wayland-cursor`, `xkbcommon`, `egl`/`glesv2` or `vulkan`)
 - `waybar` installed in `PATH`
 
-## Build & Install
+## Install
+
+### One-liner (recommended, Linux x86_64)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sanixmon/wcc/main/install.sh | bash
+```
+
+Optional environment variables:
+- `WCC_VERSION=v0.1.0` — install a specific release tag
+- `PREFIX=/usr/local` — customize install prefix (default: `~/.local`)
+
+### Build from source
 
 ```bash
 git clone https://github.com/sanixmon/wcc.git
@@ -30,7 +42,7 @@ cd wcc
 make install
 ```
 
-This builds `wcc` and installs:
+Both methods install:
 - `~/.local/bin/wcc`
 - `~/.local/share/applications/wcc.desktop`
 - `~/.local/share/icons/hicolor/scalable/apps/wcc.svg`

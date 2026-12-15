@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install Gio Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libwayland-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libegl1-mesa-dev \
+            libgles2-mesa-dev \
+            libvulkan-dev \
+            libx11-dev \
+            libx11-xcb-dev \
+            libxcursor-dev \
+            libxfixes-dev
+
+      - name: Run tests
+        run: go test -v ./...
+
+      - name: Build release archive
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          ARCHIVE="wcc-${TAG}-linux-amd64.tar.gz"
+          STAGE="dist/wcc-${TAG}-linux-amd64"
+          mkdir -p "$STAGE/assets"
+          go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o "$STAGE/wcc" ./cmd/wcc
+          cp assets/wcc.desktop assets/wcc.svg "$STAGE/assets/"
+          cp LICENSE README.md install.sh "$STAGE/"
+          tar -C dist -czf "dist/${ARCHIVE}" "wcc-${TAG}-linux-amd64"
+          (cd dist && sha256sum "${ARCHIVE}" > checksums.txt)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            "dist/wcc-${TAG}-linux-amd64.tar.gz" \
+            "dist/checksums.txt" \
+            --title "wcc ${TAG}" \
+            --generate-notes
