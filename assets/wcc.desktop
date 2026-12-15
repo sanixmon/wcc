@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Waybar Control Center
+GenericName=Waybar Configuration Editor
+Comment=Interactive native Wayland GUI editor for Waybar configuration and styling
+Exec=wcc
+Icon=wcc
+Terminal=false
+Categories=Settings;DesktopSettings;Utility;
+Keywords=waybar;wayland;bar;status;config;css;
+StartupNotify=false
